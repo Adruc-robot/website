@@ -78,15 +78,45 @@ router.post("/", async (req, res) => {
   // Validate required fields
   //
   if (!ingredient.name) {
-    return res.status(400).send("Ingredient name is required.");
+    return res.status(400).render("ingredients/form", {
+      title: "New Ingredient",
+      activePage: "ingredients",
+      ingredient: {
+        ...ingredient,
+        user_id: ownerId,
+      },
+      action: "/ingredients",
+      isAdmin,
+      globalUserId: GLOBAL_USER_ID,
+      error: "Ingredient name is required.",
+    });
   }
 
   //
   // Save the ingredient
   //
-  await Ingredient.create(ingredient, ownerId);
+  try {
+    await Ingredient.create(ingredient, ownerId);
 
-  res.redirect("/ingredients");
+    return res.redirect("/ingredients");
+  } catch (err) {
+    if (err.code === "ER_DUP_ENTRY") {
+      return res.status(409).render("ingredients/form", {
+        title: "New Ingredient",
+        activePage: "ingredients",
+        ingredient: {
+          ...ingredient,
+          user_id: ownerId,
+        },
+        action: "/ingredients",
+        isAdmin,
+        globalUserId: GLOBAL_USER_ID,
+        error: `An ingredient named "${ingredient.name}" already exists.`,
+      });
+    }
+
+    throw err;
+  }
 });
 
 
@@ -140,7 +170,7 @@ router.get("/:id/edit", async (req, res) => {
 
 //
 // Update
-//S
+//
 router.post("/:id", async (req, res) => {
   const userId = req.session.user.id;
   const isAdmin = req.session.user.role === "admin";
@@ -183,23 +213,53 @@ router.post("/:id", async (req, res) => {
   // Validate required fields
   //
   if (!ingredient.name) {
-    return res.status(400).send("Ingredient name is required.");
+    return res.status(400).render("ingredients/form", {
+      title: "Edit Ingredient",
+      activePage: "ingredients",
+      ingredient: {
+        ...existing,
+        ...ingredient,
+      },
+      action: `/ingredients/${existing.id}`,
+      isAdmin,
+      globalUserId: GLOBAL_USER_ID,
+      error: "Ingredient name is required.",
+    });
   }
 
   //
   // Save the changes
   //
-  const updated = await Ingredient.update(
-    req.params.id,
-    ingredient,
-    Number(existing.user_id)
-  );
+  try {
+    const updated = await Ingredient.update(
+      req.params.id,
+      ingredient,
+      Number(existing.user_id)
+    );
 
-  if (!updated) {
-    return res.status(404).send("Ingredient not found.");
+    if (!updated) {
+      return res.status(404).send("Ingredient not found.");
+    }
+
+    return res.redirect("/ingredients");
+  } catch (err) {
+    if (err.code === "ER_DUP_ENTRY") {
+      return res.status(409).render("ingredients/form", {
+        title: "Edit Ingredient",
+        activePage: "ingredients",
+        ingredient: {
+          ...existing,
+          ...ingredient,
+        },
+        action: `/ingredients/${existing.id}`,
+        isAdmin,
+        globalUserId: GLOBAL_USER_ID,
+        error: `An ingredient named "${ingredient.name}" already exists.`,
+      });
+    }
+
+    throw err;
   }
-
-  res.redirect("/ingredients");
 });
 
 

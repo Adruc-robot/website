@@ -138,13 +138,7 @@
                     <td><%= item.unit_abbreviation || item.unit_name || "—" %></td>
                     <td><%= item.preparation || "" %></td>
                     <td>
-                      <button
-                        type="button"
-                        onclick="document.getElementById('edit-<%= item.id %>').hidden =
-                          !document.getElementById('edit-<%= item.id %>').hidden">
-                        Edit
-                      </button>
-
+                      <button type="button" onclick="document.getElementById('edit-<%= item.id %>').showModal()">Edit</button>
                       <form
                         method="POST"
                         action="/recipes/<%= recipe.id %>/ingredients/<%= item.id %>/delete"
@@ -154,105 +148,101 @@
                       </form>
                     </td>
                   </tr>
-
-                  <tr id="edit-<%= item.id %>" hidden>
-                    <td colspan="5">
-                      <% if (typeof ingredientEditError !== "undefined" &&
-                            ingredientEditError &&
-                            Number(ingredientEditError.ingredientRowId) === Number(item.id)) { %>
-                        <div class="form-errors" role="alert">
-                          <strong><%= ingredientEditError.message %></strong>
-                        </div>
-                      <% } %>
-                      <form
-                        method="POST"
-                        action="/recipes/<%= recipe.id %>/ingredients/<%= item.id %>">
-
-                        <p>
-                          <label>
-                            Ingredient
-                            <select name="ingredient_id" required>
-                              <% ingredients.forEach(ingredient => { %>
-                                <option
-                                  value="<%= ingredient.id %>"
-                                  <%= Number(ingredient.id) === Number(item.ingredient_id)
-                                    ? "selected" : "" %>>
-                                  <%= ingredient.name %>
-                                </option>
-                              <% }) %>
-                            </select>
-                          </label>
-                        </p>
-
-                        <p>
-                          <label>
-                            Quantity
-                            <input
-                              type="number"
-                              name="quantity"
-                              min="0.001"
-                              step="0.001"
-                              value="<%= item.quantity ?? '' %>">
-                          </label>
-                        </p>
-
-                        <p>
-                          <label>
-                            Unit
-                            <select name="unit_id">
-                              <option value="">No unit</option>
-                              <% units.forEach(unit => { %>
-                                <option
-                                  value="<%= unit.id %>"
-                                  <%= Number(unit.id) === Number(item.unit_id)
-                                    ? "selected" : "" %>>
-                                  <%= unit.name %>
-                                  <%= unit.abbreviation ? `(${unit.abbreviation})` : "" %>
-                                </option>
-                              <% }) %>
-                            </select>
-                          </label>
-                        </p>
-
-                        <p>
-                          <label>
-                            Preparation
-                            <input
-                              type="text"
-                              name="preparation"
-                              maxlength="255"
-                              value="<%= item.preparation || '' %>">
-                          </label>
-                        </p>
-
-                        <p>
-                          <label>
-                            Sort Order
-                            <input
-                              type="number"
-                              name="sort_order"
-                              min="0"
-                              step="1"
-                              value="<%= item.sort_order %>">
-                          </label>
-                        </p>
-
-                        <button type="submit">Save Changes</button>
-                        <button
-                          type="button"
-                          onclick="document.getElementById('edit-<%= item.id %>').hidden = true">
-                          Cancel
-                        </button>
-                      </form>
-                    </td>
-                  </tr>
                 <% }) %>
 
               </tbody>
             </table>
-
-
           <% } %>
+          <% recipeIngredients.forEach(item => { %>
+            <dialog id="edit-<%= item.id %>" class="ingredient-edit-dialog">
+              <h2>Edit Ingredient: <%= item.ingredient_name %></h2>
+              <% if (typeof ingredientEditError !== "undefined" &&
+                    ingredientEditError &&
+                    Number(ingredientEditError.ingredientRowId) === Number(item.id)) { %>
+                <div class="form-errors" role="alert">
+                  <strong><%= ingredientEditError.message %></strong>
+                </div>
+              <% } %>
+              <form method="POST" action="/recipes/<%= recipe.id %>/ingredients/<%= item.id %>">
+
+                <p>
+                  <label>
+                    Ingredient
+                    <select name="ingredient_id" required>
+                      <% ingredients.forEach(ingredient => { %>
+                        <option
+                          value="<%= ingredient.id %>"
+                          <%= Number(ingredient.id) === Number(item.ingredient_id)
+                            ? "selected" : "" %>>
+                          <%= ingredient.name %>
+                        </option>
+                      <% }) %>
+                    </select>
+                  </label>
+                </p>
+
+                <p>
+                  <label>
+                    Quantity
+                    <input
+                      type="number"
+                      name="quantity"
+                      min="0.001"
+                      step="0.001"
+                      value="<%= item.quantity ?? '' %>">
+                  </label>
+                </p>
+
+                <p>
+                  <label>
+                    Unit
+                    <select name="unit_id">
+                      <option value="">No unit</option>
+                      <% units.forEach(unit => { %>
+                        <option
+                          value="<%= unit.id %>"
+                          <%= Number(unit.id) === Number(item.unit_id)
+                            ? "selected" : "" %>>
+                          <%= unit.name %>
+                          <%= unit.abbreviation ? `(${unit.abbreviation})` : "" %>
+                        </option>
+                      <% }) %>
+                    </select>
+                  </label>
+                </p>
+
+                <p>
+                  <label>
+                    Preparation
+                    <input
+                      type="text"
+                      name="preparation"
+                      maxlength="255"
+                      value="<%= item.preparation || '' %>">
+                  </label>
+                </p>
+
+                <p>
+                  <label>
+                    Sort Order
+                    <input
+                      type="number"
+                      name="sort_order"
+                      min="0"
+                      step="1"
+                      value="<%= item.sort_order %>">
+                  </label>
+                </p>
+
+                <button type="submit">Save Changes</button>
+                <button
+                  type="button"
+                  onclick="document.getElementById('edit-<%= item.id %>').close()">
+                  Cancel
+                </button>
+              </form>
+            </dialog>
+          <% }) %>          
           <details class="add-ingredient" id="add-ingredient">
             <summary>Add Ingredient</summary>
             <% if (typeof ingredientError !== "undefined" && ingredientError) { %>
@@ -490,14 +480,6 @@
   document.addEventListener("DOMContentLoaded", () => {
     const hash = window.location.hash;
 
-    // Open the specific Edit Ingredient form after validation fails
-    if (/^#edit-\d+$/.test(hash)) {
-      const editRow = document.getElementById(hash.slice(1));
-
-      if (editRow) {
-        editRow.hidden = false;
-      }
-    }
     // Open the specific Edit Step form after validation fails
     if (hash.startsWith("#step-edit-")) {
       const editForm = document.getElementById(hash.slice(1));
@@ -544,6 +526,23 @@
     }
   });
   </script>
+<% if (typeof ingredientEditError !== "undefined" &&
+       ingredientEditError &&
+       ingredientEditError.ingredientRowId != null) { %>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const dialog = document.getElementById(
+        "edit-<%= Number(ingredientEditError.ingredientRowId) %>"
+      );
+
+      if (dialog) {
+        dialog.showModal();
+      }
+    });
+  </script>
+
+<% } %>
 
 </body>
 </html>

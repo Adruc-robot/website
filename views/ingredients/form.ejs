@@ -10,7 +10,11 @@
   <main class="page">
     <section class="page-card">
       <h1><%= title %></h1>
-
+      <% if (typeof error !== "undefined" && error) { %>
+        <p class="form-error" role="alert">
+          <%= error %>
+        </p>
+      <% } %>
       <form method="post" action="<%= action %>">
 
         <p>
@@ -37,8 +41,18 @@
             <label>
               Owner<br>
               <select name="owner">
-                <option value="personal">Personal</option>
-                <option value="global">Global (available to everyone)</option>
+                <option
+                  value="personal"
+                  <%= Number(ingredient.user_id) !== Number(globalUserId) ? "selected" : "" %>
+                >
+                  Personal
+                </option>
+                <option
+                  value="global"
+                  <%= Number(ingredient.user_id) === Number(globalUserId) ? "selected" : "" %>
+                >
+                  Global (available to everyone)
+                </option>
               </select>
             </label>
           </p>

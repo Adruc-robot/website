@@ -412,7 +412,7 @@ router.post("/:id", async (req, res) => {
     });
   }
 
-  res.redirect("/recipes");
+  res.redirect(`/recipes/${existing.id}/edit#recipe-details`);
 });
 
 //
@@ -610,7 +610,7 @@ router.post("/:id/ingredients/:ingredientRowId/delete", async (req, res, next) =
       });
     }
 
-    res.redirect(`/recipes/${recipe.id}/edit#add-ingredient`);
+    res.redirect(`/recipes/${recipe.id}/edit#ingredients-section`);
 
   } catch (error) {
     console.error("Error removing recipe ingredient:", error);
@@ -744,7 +744,7 @@ router.post("/:id/ingredients/:ingredientRowId", async (req, res, next) => {
       });
     }
 
-    res.redirect(`/recipes/${recipe.id}/edit#add-ingredient`);
+    res.redirect(`/recipes/${recipe.id}/edit#ingredients-section`);
 
   } catch (error) {
     console.error("Error updating recipe ingredient:", error);
