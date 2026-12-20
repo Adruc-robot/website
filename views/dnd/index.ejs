@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tabletop | Adruc.com</title>
+  <link rel="stylesheet" href="/public/dnd/tabletop.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/dnd"><span class="brand-mark" aria-hidden="true">⬡</span> TABLETOP</a>
+  <div id="breadcrumb" class="breadcrumb">Campaigns</div>
+  <div class="top-actions"><a href="/">Adruc.com ↗</a></div>
+</header>
+<div id="status" role="status" aria-live="polite" hidden></div>
+<main id="lobby" class="lobby">
+  <div class="lobby-heading"><p class="eyebrow">Your tabletop</p><h1>Campaigns</h1><p>Create a world for your party, or join an existing campaign.</p></div>
+  <section class="lobby-actions">
+    <form id="create-campaign" class="panel"><h2>Create campaign</h2><label for="campaign-name">Campaign name</label><input id="campaign-name" name="name" maxlength="100" required placeholder="The Shattered Vale"><button class="primary">Create campaign</button></form>
+    <form id="join-campaign" class="panel"><h2>Join campaign</h2><label for="join-code">Invitation code</label><input id="join-code" name="code" required maxlength="36" placeholder="Paste invitation code"><button>Join campaign</button></form>
+  </section>
+  <section><h2>Your campaigns</h2><div id="campaign-list" class="card-list"></div></section>
+</main>
+<main id="campaign" class="lobby" hidden>
+  <button class="subtle" id="back-campaigns">← Campaigns</button>
+  <div class="lobby-heading"><p class="eyebrow" id="campaign-role"></p><h1 id="campaign-title"></h1></div>
+  <div id="invite-panel" class="panel invite-panel" hidden><div><h2>Invite your party</h2><p>Share this code with registered users.</p><code id="invite-code"></code></div><div class="inline-actions"><button id="copy-invite">Copy code</button><button id="reset-invite">Reset code</button></div></div>
+  <form id="create-map" class="panel" hidden>
+    <h2>New battle map</h2>
+    <div class="form-grid">
+      <label>Map name<input name="name" required maxlength="100" placeholder="Forest crossroads"></label>
+      <label>Grid<select name="grid"><option value="square">Square</option><option value="hex">Hex</option></select></label>
+      <label>Columns<input name="width" type="number" min="5" max="60" value="20" required></label>
+      <label>Rows<input name="height" type="number" min="5" max="60" value="14" required></label>
+      <label>Feet per cell<input name="feet" type="number" min="1" max="30" value="5" required></label>
+      <label>Square diagonals<select name="diagonal"><option value="equal">Equal cost (1×)</option><option value="alternating">Alternating 1× / 2×</option><option value="orthogonal">Orthogonal only</option></select></label>
+    </div>
+    <label class="check"><input type="checkbox" name="sample"> Include a small sample layout</label>
+    <button class="primary">Create map</button>
+  </form>
+  <section><div class="section-row"><h2>Battle maps</h2><button id="refresh-maps">Refresh</button></div><div id="map-list" class="card-list"></div></section>
+</main>
+<main id="editor" class="workspace" hidden>
+  <div class="board-toolbar">
+    <button id="back-maps" title="Back to maps">← Maps</button>
+    <div class="map-heading"><strong id="map-name"></strong><small id="map-meta"></small></div>
+    <div class="phase-switch" id="phase-switch"><button data-phase="design">Design</button><button data-phase="game">Game</button></div>
+    <button id="shared-view" hidden>Shared display ↗</button>
+    <div class="save-state"><span class="live-dot"></span><span id="sync-label">Synced</span></div>
+  </div>
+  <div class="board-layout">
+    <aside class="sidebar" id="tool-panel">
+      <div id="asset-tools">
+        <h2>Assets</h2>
+        <p class="hint">Drag onto the map, or select an asset and tap a cell.</p>
+        <div class="tool-select"><button data-tool="select" class="active">↖ Select / move</button><button data-tool="erase">⌫ Erase</button></div>
+        <div id="palette"></div>
+      </div>
+      <div id="fog-tools" hidden>
+        <h2>Fog of war</h2>
+        <div class="tool-select"><button data-tool="hide">Hide cells</button><button data-tool="reveal">Reveal cells</button></div>
+        <div class="tool-select"><button id="hide-all">Hide all</button><button id="reveal-all">Reveal all</button></div>
+      </div>
+      <div id="player-help" hidden><h2>Movement</h2><p>Select your token, then tap a destination or drag it. Movement and initiative are checked by the server.</p></div>
+      <details id="settings-panel" hidden><summary>Map settings</summary><form id="map-settings"><label>Grid<select name="grid"><option value="square">Square</option><option value="hex">Hex</option></select></label><div class="two"><label>Cols<input name="width" type="number" min="5" max="60" required></label><label>Rows<input name="height" type="number" min="5" max="60" required></label></div><label>Feet per cell<input name="feet" type="number" min="1" max="30" required></label><label>Square diagonals<select name="diagonal"><option value="equal">Equal cost</option><option value="alternating">Alternating 1× / 2×</option><option value="orthogonal">Orthogonal only</option></select></label><button>Apply settings</button></form></details>
+    </aside>
+    <section class="board-area">
+      <div class="canvas-toolbar"><span id="tool-label">Select / move</span><div class="inline-actions"><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-reset">100%</button><button id="zoom-in" aria-label="Zoom in">+</button><button data-tool="pan">Pan</button></div></div>
+      <div id="viewport" class="viewport" tabindex="0" aria-label="Scrollable battle map"><canvas id="board" tabindex="0" aria-label="Battle map"></canvas></div>
+      <div class="board-footer"><span id="cell-label">Select a cell</span><span id="grid-label"></span></div>
+    </section>
+    <aside class="sidebar inspector">
+      <section id="selection"><h2>Selection</h2><p id="selection-empty" class="hint">Select an asset or token on the board.</p><div id="selection-info" hidden><div class="selected-title" id="selected-title"></div><p id="selected-position" class="hint"></p>
+        <form id="token-form" hidden><label>Token name<input name="name" maxlength="40" required></label><label>Controller<select name="ownerId"></select></label><div class="two"><label>Speed (ft)<input name="speed" type="number" min="0" max="300" required></label><label>Initiative<input name="initiative" type="number" min="-30" max="100" required></label></div><button class="primary">Save token</button></form>
+        <p id="movement-info"></p><label id="override-label" class="check" hidden><input type="checkbox" id="override"> DM movement override</label><button id="toggle-door" hidden>Toggle door</button><button id="delete-asset" class="danger" hidden>Remove asset</button>
+      </div></section>
+      <section id="initiative-panel"><div class="section-row"><h2>Initiative</h2><small id="round-label"></small></div><ol id="initiative-list"></ol><p id="initiative-empty" class="hint">No active initiative. Free movement in game phase.</p><div class="inline-actions"><button id="start-initiative" hidden>Start</button><button id="next-turn" class="primary" hidden>Next turn</button><button id="end-initiative" hidden>End</button></div></section>
+    </aside>
+  </div>
+</main>
+<script src="/public/dnd/tabletop.js"></script>
+</body>
+</html>

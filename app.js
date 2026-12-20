@@ -37,6 +37,7 @@ const timelapseRoutes = require("./routes/timelapse");
 const ingredientRoutes = require("./routes/ingredients");
 const unitRoutes = require("./routes/units");
 const recipeRoutes = require("./routes/recipes");
+const dndRoutes = require("./routes/dnd");
 
 //Authentication
 app.use(session({
@@ -58,6 +59,7 @@ app.use("/timelapse", timelapseRoutes);
 app.use("/ingredients", ingredientRoutes);
 app.use("/units", unitRoutes);
 app.use("/recipes", recipeRoutes);
+app.use("/dnd", dndRoutes);
 
 app.get("/calendar", (req, res) => {
   res.render("calendar/index", {
